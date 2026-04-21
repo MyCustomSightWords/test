@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Facebook Profile Frame Builder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Bebas+Neue&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #080707;
+      --panel: rgba(20, 16, 18, 0.95);
+      --ink: #fff9f6;
+      --muted: #d8c3cf;
+      --line: rgba(255, 255, 255, 0.14);
+      --accent: #ff37b7;
+      --accent-2: #84def0;
+      --accent-3: #e0e35f;
+      --shadow: 0 26px 54px rgba(0, 0, 0, 0.42);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Barlow", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(255, 55, 183, 0.35) 0%, transparent 35%),
+        radial-gradient(circle at 85% 10%, rgba(132, 222, 240, 0.3) 0%, transparent 34%),
+        radial-gradient(circle at 55% 100%, rgba(224, 227, 95, 0.2) 0%, transparent 38%),
+        linear-gradient(160deg, #050405 0%, #161012 55%, #050405 100%);
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .app {
+      width: min(1100px, 100%);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      backdrop-filter: blur(10px);
+    }
+
+    .header {
+      padding: 26px 24px 18px;
+      border-bottom: 1px solid var(--line);
+      background:
+        linear-gradient(102deg, rgba(255, 55, 183, 0.16), rgba(132, 222, 240, 0.12) 45%, rgba(0, 0, 0, 0) 75%),
+        linear-gradient(0deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.02));
+    }
+
+    h1 {
+      margin: 0;
+      font-family: "Bebas Neue", "Barlow", sans-serif;
+      font-size: clamp(34px, 5vw, 60px);
+      line-height: 1;
+      letter-spacing: 0.03em;
+      font-weight: 400;
+    }
+
+    .subtitle {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+      max-width: 62ch;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      padding: 18px;
+    }
+
+    @media (min-width: 900px) {
+      .layout {
+        grid-template-columns: minmax(320px, 420px) minmax(0, 1fr);
+        align-items: start;
+      }
+    }
+
+    .controls,
+    .preview-wrap {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .controls {
+      display: grid;
+      gap: 14px;
+    }
+
+    .group {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      display: grid;
+      gap: 10px;
+      background: rgba(0, 0, 0, 0.2);
+    }
+
+    .group-title {
+      margin: 0;
+      font-size: 13px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    .frame-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .frame-btn {
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: left;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      transition: 150ms;
+    }
+
+    .frame-btn:hover,
+    .frame-btn:focus-visible {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+      outline: none;
+    }
+
+    .frame-btn.active {
+      border-color: var(--accent);
+      box-shadow: inset 0 0 0 1px var(--accent);
+      background: linear-gradient(135deg, rgba(255, 55, 183, 0.32), rgba(132, 222, 240, 0.24));
+    }
+
+    label {
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: 700;
+      display: grid;
+      gap: 4px;
+    }
+
+    input[type="range"],
+    input[type="file"],
+    button {
+      width: 100%;
+    }
+
+    input[type="file"] {
+      border: 1px dashed var(--line);
+      border-radius: 10px;
+      padding: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      color: #fff;
+    }
+
+    input[type="range"] { accent-color: var(--accent); }
+
+    .btn {
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      color: #170610;
+      background: linear-gradient(135deg, var(--accent), #ff79cc);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .btn.secondary {
+      color: #102024;
+      background: linear-gradient(135deg, var(--accent-2), var(--accent-3));
+    }
+
+    .preview-wrap {
+      display: grid;
+      gap: 12px;
+      justify-items: center;
+    }
+
+    .canvas-shell {
+      width: min(100%, 520px);
+      aspect-ratio: 1 / 1;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background:
+        linear-gradient(45deg, rgba(255, 255, 255, 0.08) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(255, 255, 255, 0.08) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.08) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.08) 75%);
+      background-size: 24px 24px;
+      background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .canvas-shell.dragging { cursor: grabbing; }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .note {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <h1>SWEAT WITH YOUR SOLE FRAME STUDIO</h1>
+      <p class="subtitle">Build your profile image, then export a ready to post PNG for Social Media.</p>
+    </header>
+
+    <section class="layout">
+      <aside class="controls">
+        <div class="group">
+          <p class="group-title">1. Choose Photo</p>
+          <input id="photoInput" type="file" accept="image/*" />
+        </div>
+
+        <div class="group">
+          <p class="group-title">2. Pick Frame</p>
+          <div id="frameGrid" class="frame-grid"></div>
+        </div>
+
+        <div class="group">
+          <p class="group-title">3. Position Photo</p>
+          <label>
+            Zoom
+            <input id="zoom" type="range" min="0.7" max="3.5" step="0.01" value="1.2" />
+          </label>
+          <label>
+            Move Left/Right
+            <input id="xOffset" type="range" min="-350" max="350" step="1" value="0" />
+          </label>
+          <label>
+            Move Up/Down
+            <input id="yOffset" type="range" min="-350" max="350" step="1" value="0" />
+          </label>
+          <label>
+            Rotate
+            <input id="rotation" type="range" min="-30" max="30" step="0.1" value="0" />
+          </label>
+          <button id="resetBtn" class="btn" type="button">Reset Position</button>
+        </div>
+
+        <button id="saveBtn" class="btn secondary" type="button">Save PNG</button>
+      </aside>
+
+      <section class="preview-wrap">
+        <div class="canvas-shell">
+          <canvas id="canvas" width="1080" height="1080" aria-label="Profile preview"></canvas>
+        </div>
+        <p class="note">Export size: 1080 x 1080 PNG</p>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+    const canvasShell = document.querySelector(".canvas-shell");
+
+    const photoInput = document.getElementById("photoInput");
+    const frameGrid = document.getElementById("frameGrid");
+
+    const zoomInput = document.getElementById("zoom");
+    const xOffsetInput = document.getElementById("xOffset");
+    const yOffsetInput = document.getElementById("yOffset");
+    const rotationInput = document.getElementById("rotation");
+
+    const resetBtn = document.getElementById("resetBtn");
+    const saveBtn = document.getElementById("saveBtn");
+
+    const state = {
+      image: null,
+      frameId: "swys-2026-1",
+      zoom: Number(zoomInput.value),
+      xOffset: Number(xOffsetInput.value),
+      yOffset: Number(yOffsetInput.value),
+      rotation: Number(rotationInput.value)
+    };
+
+    const frames = [
+      {
+        id: "swys-2026-1",
+        name: "SWYS 2026 - Sunset Pink",
+        imageSrc: "frames/swys-2026-1.png",
+        colors: ["#ff2eb6", "#d41a93"],
+        text: "SWEAT WITH YOUR SOLE"
+      },
+      {
+        id: "swys-2026-2",
+        name: "SWYS 2026 - Purple Aqua",
+        imageSrc: "frames/swys-2026-2.png",
+        colors: ["#8ce0ef", "#47bdd2"],
+        text: "SOLE ENERGY"
+      },
+      {
+        id: "swys-2026-3",
+        name: "SWYS 2026 - Multi Gradient",
+        imageSrc: "frames/swys-2026-3.png",
+        colors: ["#eff065", "#c9cb49"],
+        text: "HOTEL WEEKEND"
+      },
+      {
+        id: "swys-2026-4",
+        name: "SWYS 2026 - Black Pink",
+        imageSrc: "frames/swys-2026-4.png",
+        colors: ["#fd56bf", "#70d9ec"],
+        text: "RUN WITH SOLE"
+      }
+    ];
+    const frameImageMap = new Map();
+    let dragState = null;
+
+    function buildFrameButtons() {
+      frames.forEach((frame) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "frame-btn";
+        button.dataset.frameId = frame.id;
+        button.textContent = frame.name;
+        button.addEventListener("click", () => {
+          state.frameId = frame.id;
+          updateFrameSelection();
+          draw();
+        });
+        frameGrid.appendChild(button);
+      });
+      updateFrameSelection();
+    }
+
+    function updateFrameSelection() {
+      const all = frameGrid.querySelectorAll(".frame-btn");
+      all.forEach((button) => {
+        button.classList.toggle("active", button.dataset.frameId === state.frameId);
+      });
+    }
+
+    function getActiveFrame() {
+      return frames.find((frame) => frame.id === state.frameId) || frames[0];
+    }
+
+    function preloadFrameImages() {
+      frames.forEach((frame) => {
+        if (!frame.imageSrc) return;
+        const img = new Image();
+        img.onload = () => {
+          frameImageMap.set(frame.id, img);
+          draw();
+        };
+        img.src = frame.imageSrc;
+      });
+    }
+
+    function drawBackground() {
+      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      grad.addColorStop(0, "#141214");
+      grad.addColorStop(1, "#2a1f25");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function drawPhoto() {
+      if (!state.image) {
+        ctx.fillStyle = "#f0d7e6";
+        ctx.font = "700 56px 'Barlow', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Upload Your Photo", canvas.width / 2, canvas.height / 2 - 16);
+        ctx.font = "500 34px 'Barlow', sans-serif";
+        ctx.fillText("then choose a frame", canvas.width / 2, canvas.height / 2 + 38);
+        return;
+      }
+
+      const img = state.image;
+      const minDim = Math.min(img.width, img.height);
+      const scale = (canvas.width / minDim) * state.zoom;
+      const drawW = img.width * scale;
+      const drawH = img.height * scale;
+
+      ctx.save();
+      ctx.translate(canvas.width / 2 + state.xOffset, canvas.height / 2 + state.yOffset);
+      ctx.rotate((state.rotation * Math.PI) / 180);
+      ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+      ctx.restore();
+    }
+
+    function drawRingFrame() {
+      const frame = getActiveFrame();
+      const frameImg = frameImageMap.get(frame.id);
+      if (frameImg) {
+        ctx.drawImage(frameImg, 0, 0, canvas.width, canvas.height);
+        return;
+      }
+
+      const [c1, c2] = frame.colors;
+      const center = canvas.width / 2;
+      const outerR = canvas.width / 2 - 12;
+      const innerR = canvas.width / 2 - 148;
+
+      const ring = ctx.createRadialGradient(center, center, innerR, center, center, outerR);
+      ring.addColorStop(0, c1);
+      ring.addColorStop(1, c2);
+
+      ctx.save();
+      ctx.fillStyle = ring;
+      ctx.beginPath();
+      ctx.arc(center, center, outerR, 0, Math.PI * 2);
+      ctx.arc(center, center, innerR, 0, Math.PI * 2, true);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = "rgba(255,255,255,0.8)";
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.arc(center, center, innerR + 3, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      const bannerW = canvas.width * 0.74;
+      const bannerH = 140;
+      const bannerX = (canvas.width - bannerW) / 2;
+      const bannerY = canvas.height - bannerH - 60;
+
+      const banner = ctx.createLinearGradient(bannerX, bannerY, bannerX + bannerW, bannerY + bannerH);
+      banner.addColorStop(0, c1);
+      banner.addColorStop(1, c2);
+      roundRect(ctx, bannerX, bannerY, bannerW, bannerH, 70, banner);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = "800 52px 'Barlow', sans-serif";
+      ctx.fillText(frame.text, canvas.width / 2, bannerY + bannerH / 2 + 3);
+    }
+
+    function roundRect(context, x, y, w, h, r, fillStyle) {
+      context.beginPath();
+      context.moveTo(x + r, y);
+      context.lineTo(x + w - r, y);
+      context.quadraticCurveTo(x + w, y, x + w, y + r);
+      context.lineTo(x + w, y + h - r);
+      context.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      context.lineTo(x + r, y + h);
+      context.quadraticCurveTo(x, y + h, x, y + h - r);
+      context.lineTo(x, y + r);
+      context.quadraticCurveTo(x, y, x + r, y);
+      context.closePath();
+      context.fillStyle = fillStyle;
+      context.fill();
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawBackground();
+      drawPhoto();
+      drawRingFrame();
+    }
+
+    function resetAdjustments() {
+      state.zoom = 1.2;
+      state.xOffset = 0;
+      state.yOffset = 0;
+      state.rotation = 0;
+
+      zoomInput.value = String(state.zoom);
+      xOffsetInput.value = String(state.xOffset);
+      yOffsetInput.value = String(state.yOffset);
+      rotationInput.value = String(state.rotation);
+
+      draw();
+    }
+
+    function clamp(value, min, max) {
+      return Math.min(max, Math.max(min, value));
+    }
+
+    function startDrag(clientX, clientY) {
+      if (!state.image) return;
+      const rect = canvas.getBoundingClientRect();
+      dragState = {
+        startX: clientX,
+        startY: clientY,
+        startOffsetX: state.xOffset,
+        startOffsetY: state.yOffset,
+        scaleX: canvas.width / rect.width,
+        scaleY: canvas.height / rect.height
+      };
+      canvasShell.classList.add("dragging");
+    }
+
+    function moveDrag(clientX, clientY) {
+      if (!dragState) return;
+      const dx = (clientX - dragState.startX) * dragState.scaleX;
+      const dy = (clientY - dragState.startY) * dragState.scaleY;
+      state.xOffset = clamp(Math.round(dragState.startOffsetX + dx), Number(xOffsetInput.min), Number(xOffsetInput.max));
+      state.yOffset = clamp(Math.round(dragState.startOffsetY + dy), Number(yOffsetInput.min), Number(yOffsetInput.max));
+      xOffsetInput.value = String(state.xOffset);
+      yOffsetInput.value = String(state.yOffset);
+      draw();
+    }
+
+    function endDrag() {
+      dragState = null;
+      canvasShell.classList.remove("dragging");
+    }
+
+    function handlePhotoSelection(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const img = new Image();
+        img.onload = () => {
+          state.image = img;
+          resetAdjustments();
+        };
+        img.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    photoInput.addEventListener("change", (event) => {
+      const file = event.target.files && event.target.files[0];
+      handlePhotoSelection(file);
+    });
+
+    [zoomInput, xOffsetInput, yOffsetInput, rotationInput].forEach((input) => {
+      input.addEventListener("input", () => {
+        state.zoom = Number(zoomInput.value);
+        state.xOffset = Number(xOffsetInput.value);
+        state.yOffset = Number(yOffsetInput.value);
+        state.rotation = Number(rotationInput.value);
+        draw();
+      });
+    });
+
+    resetBtn.addEventListener("click", resetAdjustments);
+
+    canvas.addEventListener("pointerdown", (event) => {
+      if (!state.image) return;
+      canvas.setPointerCapture(event.pointerId);
+      startDrag(event.clientX, event.clientY);
+    });
+
+    canvas.addEventListener("pointermove", (event) => {
+      if (!dragState) return;
+      event.preventDefault();
+      moveDrag(event.clientX, event.clientY);
+    });
+
+    canvas.addEventListener("pointerup", endDrag);
+    canvas.addEventListener("pointercancel", endDrag);
+    canvas.addEventListener("lostpointercapture", endDrag);
+
+    saveBtn.addEventListener("click", () => {
+      const data = canvas.toDataURL("image/png");
+      const link = document.createElement("a");
+      link.href = data;
+      link.download = `facebook-profile-frame-${Date.now()}.png`;
+      link.click();
+    });
+
+    buildFrameButtons();
+    preloadFrameImages();
+    draw();
+  </script>
+</body>
+</html>
